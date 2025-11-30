@@ -1,0 +1,38 @@
+[
+    {
+        "name": "Tikal",
+        "age": 30,
+        "mobile": "9876543210",
+        "id": 1
+    },
+    {
+        "name": "Kunal",
+        "age": 90,
+        "mobile": "49-876543210",
+        "id": 2
+    },
+    {
+        "name": "Test1",
+        "age": 45,
+        "gender": "Male",
+        "phone": "1234567890",
+        "address": "Radha nagar",
+        "id": 3
+    },
+    {
+        "name": "Test4",
+        "age": 44,
+        "gender": "Female",
+        "phone": "4444444444",
+        "address": "Fourtynagar",
+        "id": 4
+    },
+    {
+        "name": "Rock Pandey",
+        "age": 44,
+        "gender": "Female",
+        "phone": "420240420420",
+        "address": "str 420 , lapataganj , Mc road\n",
+        "id": 5
+    }
+]

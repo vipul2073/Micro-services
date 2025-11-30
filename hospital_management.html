@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Management System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>🏥 Hospital Management System</h1>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('patients')">Patient Management</button>
+            <button class="tab" onclick="showTab('appointments')">Appointment Management</button>
+            <button class="tab" onclick="showTab('view-patients')">View All Patients</button>
+            <button class="tab" onclick="showTab('view-appointments')">View All Appointments</button>
+        </div>
+
+        <div class="content">
+            <!-- Patient Management Section -->
+            <div id="patients" class="section active">
+                <h2>Add New Patient</h2>
+                <form onsubmit="addPatient(event)">
+                    <div class="form-group">
+                        <label>Patient Name *</label>
+                        <input type="text" id="patient-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Age *</label>
+                        <input type="number" id="patient-age" required min="1" max="150">
+                    </div>
+                    <div class="form-group">
+                        <label>Gender *</label>
+                        <select id="patient-gender" required>
+                            <option value="">Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number *</label>
+                        <input type="tel" id="patient-phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Address</label>
+                        <textarea id="patient-address" rows="3"></textarea>
+                    </div>
+                    <button type="submit">Add Patient</button>
+                </form>
+                <div id="patient-result" class="result"></div>
+
+                <div class="search-box" style="margin-top: 30px;">
+                    <input type="number" id="search-patient-id" placeholder="Enter Patient ID">
+                    <button onclick="searchPatient()">Search Patient</button>
+                </div>
+                <div id="search-patient-result" class="data-list"></div>
+            </div>
+
+            <!-- Appointment Management Section -->
+            <div id="appointments" class="section">
+                <h2>Create New Appointment</h2>
+                <form onsubmit="addAppointment(event)">
+                    <div class="form-group">
+                        <label>Patient ID *</label>
+                        <input type="number" id="appt-patient-id" required min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Doctor Name *</label>
+                        <input type="text" id="appt-doctor" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Date *</label>
+                        <input type="date" id="appt-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Time *</label>
+                        <input type="time" id="appt-time" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Reason for Visit</label>
+                        <textarea id="appt-reason" rows="3"></textarea>
+                    </div>
+                    <button type="submit">Create Appointment</button>
+                </form>
+                <div id="appointment-result" class="result"></div>
+
+                <div class="search-box" style="margin-top: 30px;">
+                    <input type="number" id="search-appt-id" placeholder="Enter Appointment ID">
+                    <button onclick="searchAppointment()">Search Appointment</button>
+                </div>
+                <div id="search-appt-result" class="data-list"></div>
+            </div>
+
+            <!-- View All Patients Section -->
+            <div id="view-patients" class="section">
+                <h2>All Patients</h2>
+                <button onclick="loadAllPatients()">Refresh Patient List</button>
+                <div id="all-patients-list" class="data-list"></div>
+            </div>
+
+            <!-- View All Appointments Section -->
+            <div id="view-appointments" class="section">
+                <h2>All Appointments</h2>
+                <button onclick="loadAllAppointments()">Refresh Appointment List</button>
+                <div id="all-appointments-list" class="data-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const PATIENT_API = 'http://127.0.0.1:5001';
+        const APPOINTMENT_API = 'http://127.0.0.1:5002';
+
+        function showTab(tabName) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+
+            // Auto-load data for view tabs
+            if (tabName === 'view-patients') {
+                loadAllPatients();
+            } else if (tabName === 'view-appointments') {
+                loadAllAppointments();
+            }
+        }
+
+        function showResult(elementId, message, isSuccess) {
+            const resultDiv = document.getElementById(elementId);
+            resultDiv.textContent = message;
+            resultDiv.className = `result ${isSuccess ? 'success' : 'error'}`;
+            resultDiv.style.display = 'block';
+            setTimeout(() => {
+                resultDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        async function addPatient(event) {
+            event.preventDefault();
+            
+            const patientData = {
+                name: document.getElementById('patient-name').value,
+                age: parseInt(document.getElementById('patient-age').value),
+                gender: document.getElementById('patient-gender').value,
+                phone: document.getElementById('patient-phone').value,
+                address: document.getElementById('patient-address').value
+            };
+
+            try {
+                const response = await fetch(`${PATIENT_API}/patients`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(patientData)
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showResult('patient-result', `✓ Patient added successfully! Patient ID: ${result.id}`, true);
+                    event.target.reset();
+                } else {
+                    showResult('patient-result', `✗ Error: ${result.error || 'Failed to add patient'}`, false);
+                }
+            } catch (error) {
+                showResult('patient-result', `✗ Error: ${error.message}. Make sure the patient service is running on port 5001.`, false);
+            }
+        }
+
+        async function addAppointment(event) {
+            event.preventDefault();
+            
+            const appointmentData = {
+                patient_id: parseInt(document.getElementById('appt-patient-id').value),
+                doctor: document.getElementById('appt-doctor').value,
+                date: document.getElementById('appt-date').value,
+                time: document.getElementById('appt-time').value,
+                reason: document.getElementById('appt-reason').value
+            };
+
+            try {
+                const response = await fetch(`${APPOINTMENT_API}/appointments`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(appointmentData)
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showResult('appointment-result', `✓ Appointment created successfully! Appointment ID: ${result.id}`, true);
+                    event.target.reset();
+                } else {
+                    showResult('appointment-result', `✗ Error: ${result.error || 'Failed to create appointment'}`, false);
+                }
+            } catch (error) {
+                showResult('appointment-result', `✗ Error: ${error.message}. Make sure the appointment service is running on port 5002.`, false);
+            }
+        }
+
+        async function searchPatient() {
+            const patientId = document.getElementById('search-patient-id').value;
+            const resultDiv = document.getElementById('search-patient-result');
+            
+            if (!patientId) {
+                resultDiv.innerHTML = '<div class="result error">Please enter a patient ID</div>';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${PATIENT_API}/patients/${patientId}`);
+                const result = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `
+                        <div class="data-item">
+                            <h3>Patient ID: ${result.id}</h3>
+                            <p><strong>Name:</strong> ${result.name}</p>
+                            <p><strong>Age:</strong> ${result.age}</p>
+                            <p><strong>Gender:</strong> ${result.gender}</p>
+                            <p><strong>Phone:</strong> ${result.phone}</p>
+                            <p><strong>Address:</strong> ${result.address || 'N/A'}</p>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="result error">${result.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="result error">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function searchAppointment() {
+            const apptId = document.getElementById('search-appt-id').value;
+            const resultDiv = document.getElementById('search-appt-result');
+            
+            if (!apptId) {
+                resultDiv.innerHTML = '<div class="result error">Please enter an appointment ID</div>';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${APPOINTMENT_API}/appointment/${apptId}`);
+                const result = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `
+                        <div class="data-item">
+                            <h3>Appointment ID: ${result.id}</h3>
+                            <p><strong>Patient ID:</strong> ${result.patient_id}</p>
+                            ${result.patient_name ? `<p><strong>Patient Name:</strong> ${result.patient_name}</p>` : ''}
+                            <p><strong>Doctor:</strong> ${result.doctor}</p>
+                            <p><strong>Date:</strong> ${result.date}</p>
+                            <p><strong>Time:</strong> ${result.time}</p>
+                            <p><strong>Reason:</strong> ${result.reason || 'N/A'}</p>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="result error">${result.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="result error">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function loadAllPatients() {
+            const listDiv = document.getElementById('all-patients-list');
+            listDiv.innerHTML = '<p>Loading patients...</p>';
+
+            try {
+                const response = await fetch(`${PATIENT_API}/patient`);
+                const patients = await response.json();
+                
+                if (response.ok && patients.length > 0) {
+                    listDiv.innerHTML = patients.map(patient => `
+                        <div class="data-item">
+                            <h3>Patient ID: ${patient.id}</h3>
+                            <p><strong>Name:</strong> ${patient.name}</p>
+                            <p><strong>Age:</strong> ${patient.age}</p>
+                            <p><strong>Gender:</strong> ${patient.gender}</p>
+                            <p><strong>Phone:</strong> ${patient.phone}</p>
+                            <p><strong>Address:</strong> ${patient.address || 'N/A'}</p>
+                        </div>
+                    `).join('');
+                } else {
+                    listDiv.innerHTML = '<p>No patients found. Add some patients first!</p>';
+                }
+            } catch (error) {
+                listDiv.innerHTML = `<div class="result error">Error: ${error.message}. Make sure the patient service is running.</div>`;
+            }
+        }
+
+        async function loadAllAppointments() {
+            const listDiv = document.getElementById('all-appointments-list');
+            listDiv.innerHTML = '<p>Loading appointments...</p>';
+
+            try {
+                const response = await fetch(`${APPOINTMENT_API}/appointment`);
+                const appointments = await response.json();
+                
+                if (response.ok && appointments.length > 0) {
+                    listDiv.innerHTML = appointments.map(appt => `
+                        <div class="data-item">
+                            <h3>Appointment ID: ${appt.id}</h3>
+                            <p><strong>Patient ID:</strong> ${appt.patient_id}</p>
+                            <p><strong>Doctor:</strong> ${appt.doctor}</p>
+                            <p><strong>Date:</strong> ${appt.date}</p>
+                            <p><strong>Time:</strong> ${appt.time}</p>
+                            <p><strong>Reason:</strong> ${appt.reason || 'N/A'}</p>
+                        </div>
+                    `).join('');
+                } else {
+                    listDiv.innerHTML = '<p>No appointments found. Create some appointments first!</p>';
+                }
+            } catch (error) {
+                listDiv.innerHTML = `<div class="result error">Error: ${error.message}. Make sure the appointment service is running.</div>`;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+[
+    {
+        "patient_id": 1,
+        "doctor": "Dr. Sharma",
+        "date": "2024-01-01",
+        "time": "10:30 AM",
+        "id": 1
+    },
+    {
+        "patient_id": 2,
+        "doctor": "Dr. Sharma",
+        "date": "2024-01-01",
+        "time": "10:00 AM",
+        "id": 2
+    },
+    {
+        "patient_id": 4,
+        "doctor": "Radha Fourty",
+        "date": "2025-11-06",
+        "time": "18:24",
+        "reason": "For Testing",
+        "id": 3
+    },
+    {
+        "patient_id": 5,
+        "doctor": "Dr. Adom Sharma",
+        "date": "2025-12-12",
+        "time": "12:30",
+        "reason": "Piles",
+        "id": 4
+    }
+]
